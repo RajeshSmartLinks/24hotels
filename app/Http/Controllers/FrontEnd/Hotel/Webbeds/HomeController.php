@@ -403,11 +403,6 @@ class HomeController extends Controller
             }
         }
 
-        if(in_array(auth()->user()->email,["vuppalarajesh961@gmail.com","a.ramu@24hotels.com"])){
-           $result['searchRequest']['gts_code'] = ''; 
-        }
-        
-
         if(!empty($result['searchRequest']['gts_code'])){
 
             // GTS Search (Right now using default hotel IDs, later city-wise)
@@ -1141,11 +1136,11 @@ class HomeController extends Controller
         $CIn = Carbon::parse($checkIn);
         $COut =Carbon::parse($checkOut);
 
-        if(in_array(auth()->user()->email,["vuppalarajesh961@gmail.com","a.ramu@24hotels.com"])){
-           $tdscode = 'JPD053294'; 
-        }else{
+        // if(in_array(auth()->user()->email,["vuppalarajesh961@gmail.com","a.ramu@24hotels.com"])){
+        //    $tdscode = 'JPD053294'; 
+        // }else{
             $tdscode = $cityDetails->tds_code ?? null; 
-        }
+        // }
 
         //saving search request in HotelSearch table 
         $hotelSearch = new WebbedsHotelSearch();
@@ -1157,7 +1152,7 @@ class HomeController extends Controller
         $hotelSearch->no_of_guests                  = $noOfGuests;
         $hotelSearch->city_name                     = $cityDetails->long_name;
         $hotelSearch->country                       = $cityDetails->country_name;
-        $hotelSearch->country_code                  = $cityDetails->country_code??"";
+        $hotelSearch->country_code                  = $cityDetails->country_code;
         $hotelSearch->check_in                      = $checkIn;
         $hotelSearch->check_out                     = $checkOut;
         $hotelSearch->rooms_request                 = json_encode($hotelRequestArray['PaxRooms']);
@@ -1491,40 +1486,46 @@ class HomeController extends Controller
                 $roomDetails = $hotelDetailsAndRooms['response'][0]['RatePlanList'];
 
                 foreach($roomDetails as $r => $roomInfo){
-                    $markup = hotelMarkUpPrice(array('totalPrice' =>  $result['searchRequest']->no_of_rooms * $roomInfo['TotalPrice'] , 'currencyCode' => $roomInfo['Currency'] , 'totalTax' =>  0));
-                    $roomPrice = [];
-                    $cancellationRules = [];
-                    $cancellationpolicies = [];
-                    $cancellationRules = formatCancellationRules($roomInfo['RatePlanCancellationPolicyList'] ?? [] , 'dida');
-                    for($i = 0 ; $i < $result['searchRequest']->no_of_rooms ; $i++){
-                        $roomPrice[$i] =hotelMarkUpPrice(array('totalPrice' =>  $roomInfo['TotalPrice'] , 'currencyCode' => $roomInfo['Currency'] , 'totalTax' =>  0));
-                        $cancellationpolicies[] = $cancellationRules;
+                    if(isset($roomInfo['RatePlanID']) && isset($roomInfo['RoomTypeID']) && isset($roomInfo['Metadata']))
+                    {
+                        $markup = hotelMarkUpPrice(array('totalPrice' =>  $result['searchRequest']->no_of_rooms * $roomInfo['TotalPrice'] , 'currencyCode' => $roomInfo['Currency'] , 'totalTax' =>  0));
+                        $roomPrice = [];
+                        $cancellationRules = [];
+                        $cancellationpolicies = [];
+                        $cancellationRules = formatCancellationRules($roomInfo['RatePlanCancellationPolicyList'] ?? [] , 'dida');
+                        for($i = 0 ; $i < $result['searchRequest']->no_of_rooms ; $i++){
+                            $roomPrice[$i] =hotelMarkUpPrice(array('totalPrice' =>  $roomInfo['TotalPrice'] , 'currencyCode' => $roomInfo['Currency'] , 'totalTax' =>  0));
+                            $cancellationpolicies[] = $cancellationRules;
+
+                        }
+                        $formatedBookingCode = ['RatePlanID' => $roomInfo['RatePlanID'] , 'metadata' => $roomInfo['Metadata']];
+                        
+                    
+                        
+                        $roomMeta = $this->getRoomMetaDetails($roomInfo['RoomName'], $roomInfo['RoomTypeID'], $hotelDetails ?? null);
+                        $result['availablerooms'][]  =  [
+                            'name' => $roomInfo['RoomName'],
+                            'roomPromotion' => null,
+                            'boardbasis' => didaType('MealType', $roomInfo['BreakfastType']),
+                            'roomTypeCode' => $roomInfo['RoomTypeID'],
+                            'rateBasisId' => null,
+                            'total' => $markup,
+                            'roomPrice' => $roomPrice,
+                            'markups' => $markup,
+                            'allocationDetails' => null,
+                            'formatedBookingCode' => $formatedBookingCode,
+                            'tariffNotes' => null,
+                            'CancelPolicies' => $cancellationpolicies,
+                            'specialPromotion' => null,
+                            'validForOccupancy' => null,
+                            'type' => 'dida',
+                            'bookingCode' => encrypt($formatedBookingCode),
+                            'meta' => $roomMeta,
+                            'refundStatus' => ['checkCancellationPolicy'],
+                        ];
 
                     }
-                    $formatedBookingCode = ['RatePlanID' => $roomInfo['RatePlanID'] , 'metadata' => $roomInfo['Metadata']];
-                    //dd($cancellationRules);
-                    
-                    $roomMeta = $this->getRoomMetaDetails($roomInfo['RoomName'], $roomInfo['RoomTypeID'], $hotelDetails ?? null);
-                    $result['availablerooms'][]  =  [
-                        'name' => $roomInfo['RoomName'],
-                        'roomPromotion' => null,
-                        'boardbasis' => didaType('MealType', $roomInfo['BreakfastType']),
-                        'roomTypeCode' => $roomInfo['RoomTypeID'],
-                        'rateBasisId' => null,
-                        'total' => $markup,
-                        'roomPrice' => $roomPrice,
-                        'markups' => $markup,
-                        'allocationDetails' => null,
-                        'formatedBookingCode' => $formatedBookingCode,
-                        'tariffNotes' => null,
-                        'CancelPolicies' => $cancellationpolicies,
-                        'specialPromotion' => null,
-                        'validForOccupancy' => null,
-                        'type' => 'dida',
-                        'bookingCode' => encrypt($formatedBookingCode),
-                        'meta' => $roomMeta,
-                        'refundStatus' => ['checkCancellationPolicy'],
-                    ];
+                        
 
                 }
             }

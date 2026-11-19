@@ -655,7 +655,7 @@ class UserController extends Controller
 
         $countries = Country::select('id','country_code','name','phone_code')->orderBy('name','ASC')->get();
         $noImage = asset(Config::get('constants.NO_IMG_ADMIN'));
-        $roles = Role::whereIn('slug' , ['agent-travel-agent', 'agent-manager', 'agency-accountant'])->select('id','name')->get();
+        $roles = Role::whereIn('slug' , ['ag-travel-agent','ag-manager','ag-accountant'])->select('id','name')->get();
         return view('front_end.agent.addSubAgent',compact('titles' , 'countries','noImage','roles'));
     }
 
@@ -763,7 +763,7 @@ class UserController extends Controller
 
         $countries = Country::select('id','country_code','name','phone_code')->orderBy('name','ASC')->get();
         $noImage = asset(Config::get('constants.NO_IMG_ADMIN'));
-        $roles = Role::whereIn('slug' , ['agent-travel-agent', 'agent-manager', 'agency-accountant'])->select('id','name')->get();
+        $roles = Role::whereIn('slug' , ['ag-travel-agent','ag-manager','ag-accountant'])->select('id','name')->get();
 
         return view('front_end.agent.editSubAgent', compact('titles', 'countries', 'noImage', 'roles', 'agent'));
     }

@@ -853,7 +853,7 @@ EOM;
         }else{
             $GtsHotels = GtsCityHotel::where('city_code',$serachInfo->gts_code)->pluck('hotel_id')->toArray();
         }
-        $GtsHotels = ["40011644"];
+        // $GtsHotels = ["40011644"];
         $hotelIds = $GtsHotels;
 
         $rooms = json_decode($serachInfo->rooms_request, true) ?? [];

@@ -68,7 +68,7 @@ class AgentController extends Controller
             return view('admin.abort', compact('titles'));
         }
         $agencies = Agency::where('status', 'Active')->get();
-        $roles = Role::whereIn('slug', ['agent-travel-agent', 'agent-manager', 'agency-accountant'])->get();
+        $roles = Role::whereIn('slug', ['ag-travel-agent','ag-manager','ag-accountant'])->get();
 
         return view('admin.agent.create', compact('titles', 'agencies', 'roles'));
         
@@ -186,7 +186,7 @@ class AgentController extends Controller
 
         $editmarkup = MarkUp::where('user_id', $id)->first();
         $agencies = Agency::where('status', 'Active')->get();
-        $roles = Role::whereIn('slug', ['agent-travel-agent', 'agent-manager', 'agency-accountant'])->get();
+        $roles = Role::whereIn('slug', ['ag-travel-agent','ag-manager','ag-accountant'])->get();
 
         return view('admin.agent.edit', compact('titles', 'editagent' ,'editmarkup','agencies', 'roles'));
     }

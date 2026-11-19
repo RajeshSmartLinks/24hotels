@@ -98,7 +98,7 @@
                         </div>
 
                         <!-- Summary Cards -->
-                        <div class="px-2 pt-1 pb-1">
+                        <!-- <div class="px-2 pt-1 pb-1">
                             <div class="row">
                                 <div class="col-md-3 col-sm-6 col-12 mb-1 mb-md-0">
                                     <div class="border rounded p-1 d-flex align-items-center justify-content-between bg-light">
@@ -135,7 +135,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
 
                         <div class="card-content">
                             <div class="card-body card-dashboard pt-0">
