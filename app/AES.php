@@ -1,4 +1,6 @@
 <?php
+
+namespace App;
 /**
  * Gibberish AES, a PHP Implementation
  * See Gibberish AES javascript encryption library, @link https://github.com/mdp/gibberish-aes
